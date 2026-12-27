@@ -28,4 +28,4 @@ Una app ya instalada sigue abriendo aunque la web se retire, pero no podría rei
 `.github/workflows/pages.yml` la publica en GitHub Pages con cada push a `main` (Settings > Pages > Source: GitHub Actions).
 Una versión nueva se descarga en segundo plano y se ve al volver a abrir la app. Los datos se conservan si no cambia la dirección.
 
-La letra es Barlow, con licencia SIL OFL 1.1.
+Letras: Barlow y Barlow Condensed (SIL OFL 1.1) y Yellowtail (Apache 2.0). Los textos completos están en `web/licencias.txt`.
