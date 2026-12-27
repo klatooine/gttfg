@@ -258,6 +258,9 @@ document.addEventListener('visibilitychange',vuelve);setInterval(vuelve,30000);
 addEventListener('storage',e=>{if(e.key==='gttfg-dias'){dias=lee('dias',{});pinta()}});
 let anchoG=innerWidth;addEventListener('resize',()=>{if(vista==='datos'&&innerWidth!==anchoG){anchoG=innerWidth;pinta()}});
 leePlan().then(usaPlan,()=>estado('No se ha podido leer el plan guardado. Cierra la app y vuelve a abrirla.')).then(pinta);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{listo=true;if(vista==='plan')pinta()}).catch(()=>{});
+if('serviceWorker'in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{}); // Si la web ya no está publicada, sigue la versión instalada.
+  navigator.serviceWorker.ready.then(()=>{listo=true;if(vista==='plan')pinta()});
+}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }

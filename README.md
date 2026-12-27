@@ -23,6 +23,7 @@ Este repositorio puede ser público: no guardes en él planes ni copias reales. 
     npm test
     npm run build     # deja la web en dist/
 
+Una app ya instalada sigue abriendo aunque la web se retire, pero no podría reinstalarse ni actualizarse.
 `dist/` se puede publicar en cualquier alojamiento de ficheros con HTTPS, también en una subcarpeta.
 `.github/workflows/pages.yml` la publica en GitHub Pages con cada push a `main` (Settings > Pages > Source: GitHub Actions).
 Una versión nueva se descarga en segundo plano y se ve al volver a abrir la app. Los datos se conservan si no cambia la dirección.
