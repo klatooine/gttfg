@@ -1,0 +1,30 @@
+# GTTFG
+
+App para el móvil que enseña lo que toca entrenar y comer cada día, con ticks, extras fuera del plan y estadísticas.
+No tiene servidor ni cuentas. Es una web estática que se instala con icono y funciona sin conexión.
+
+## Dónde están los datos
+
+Solo en el móvil de quien la usa. La web publicada lleva la app vacía, y su política de seguridad (CSP) no la deja conectarse a otros sitios.
+Este repositorio puede ser público: no guardes en él planes ni copias reales. `ejemplos/plan.json` es inventado.
+
+- **Plan:** un fichero JSON que se carga en la pestaña Plan. El formato está en `ejemplos/FORMATO.md`.
+- **Copia de seguridad:** se guarda y se restaura en la misma pestaña. Lleva todo lo apuntado y el plan. La app la recuerda cada 30 días.
+
+## Instalar en el iPhone
+
+1. Abre la dirección en Safari, Compartir, Añadir a pantalla de inicio.
+2. Ábrela desde el icono con conexión y carga el plan en la pestaña Plan. Safari y el icono guardan los datos por separado.
+3. Cuando ponga "Lista para usar sin conexión", ya no necesita internet.
+
+## Desarrollo
+
+    npm ci
+    npm test
+    npm run build     # deja la web en dist/
+
+`dist/` se puede publicar en cualquier alojamiento de ficheros con HTTPS, también en una subcarpeta.
+`.github/workflows/pages.yml` la publica en GitHub Pages con cada push a `main` (Settings > Pages > Source: GitHub Actions).
+Una versión nueva se descarga en segundo plano y se ve al volver a abrir la app. Los datos se conservan si no cambia la dirección.
+
+La letra es Barlow, con licencia SIL OFL 1.1.

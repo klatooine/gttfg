@@ -1,0 +1,27 @@
+@import "tailwindcss" source(none);
+@source "./index.html";
+@source "./app.js";
+@font-face{font-family:Barlow;src:url(barlow-400.woff2);font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(barlow-600.woff2);font-display:swap}
+@theme{
+  --font-sans:Barlow,ui-sans-serif,system-ui,sans-serif;
+  --color-fondo:light-dark(#fff,#111016);
+  --color-sup:light-dark(#f4f3f6,#1e1d25);
+  --color-linea:light-dark(#e4e2e9,#312f3b);
+  --color-tinta:light-dark(#19171f,#f6f5f8);
+  --color-suave:light-dark(#625e6d,#a9a5b5);
+  --color-ent:light-dark(#d42a82,#e93c93);
+  --color-com:light-dark(#0e86a0,#1e9cb8);
+  --color-ext:light-dark(#b07400,#c98500);
+  --color-mal:light-dark(#b3203a,#ff9db8);
+}
+@layer base{
+  :root{color-scheme:light dark}
+  button{cursor:pointer;touch-action:manipulation}
+  :focus-visible{outline:2px solid var(--color-tinta);outline-offset:2px}
+  body{-webkit-tap-highlight-color:transparent}
+}
+@utility campo{@apply h-12 w-full rounded-xl bg-sup px-3 text-[17px] text-tinta placeholder:text-suave/70}
+@utility btn{@apply min-h-12 rounded-xl bg-sup px-4 font-semibold}
+@utility btn-pri{@apply min-h-12 rounded-xl bg-tinta px-4 font-semibold text-fondo}
+@utility hoja{@apply m-auto mb-0 max-h-[88dvh] w-full max-w-lg overflow-auto rounded-t-3xl bg-fondo p-5 pb-[calc(20px+env(safe-area-inset-bottom))] text-tinta backdrop:bg-black/50 sm:mb-auto sm:rounded-3xl}

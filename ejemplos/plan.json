@@ -1,0 +1,352 @@
+{
+ "formato": 1,
+ "nombre": "Ejemplo",
+ "creditos": "Dibujos: de ejemplo.",
+ "entreno": {
+  "desde": "2027-01-07",
+  "dias": {
+   "1": {
+    "n": "Push",
+    "tag": "Fuerza",
+    "ej": [
+     {
+      "id": "g-banca",
+      "n": "Press banca",
+      "s": "4×5",
+      "c": "desde 40 kg"
+     },
+     {
+      "id": "g-triceps",
+      "n": "Tríceps en polea",
+      "s": "3×12",
+      "ss": true
+     }
+    ]
+   },
+   "2": {
+    "n": "Pull",
+    "tag": "Fuerza",
+    "ej": [
+     {
+      "id": "g-remo",
+      "n": "Remo con barra",
+      "s": "4×8"
+     },
+     {
+      "id": "g-curl",
+      "n": "Curl con barra",
+      "s": "3×10"
+     }
+    ]
+   },
+   "4": {
+    "n": "Piernas",
+    "tag": "Volumen",
+    "ej": [
+     {
+      "id": "g-sentadilla",
+      "n": "Sentadilla",
+      "s": "4×5"
+     },
+     {
+      "id": "g-gemelo",
+      "n": "Gemelo de pie",
+      "s": "3×12"
+     }
+    ]
+   }
+  },
+  "casa": {
+   "A": {
+    "tag": "Torso",
+    "dias": [
+     1,
+     2
+    ],
+    "ej": [
+     {
+      "id": "h-flexion",
+      "n": "Flexiones",
+      "s": "3×12"
+     }
+    ]
+   }
+  },
+  "carreraCasa": "20 min suaves",
+  "soloCorrer": "30 min suaves",
+  "antes": {
+   "id": "calentamiento",
+   "n": "Calentamiento",
+   "nota": "5 min"
+  },
+  "nota": "Descansa 2 min.",
+  "ajustes": [
+   {
+    "desde": "2027-01-11",
+    "hasta": "2027-01-15",
+    "series": "-1",
+    "texto": "Semana suave.",
+    "casa": "2 rondas"
+   }
+  ]
+ },
+ "dieta": {
+  "desde": "2027-01-07",
+  "gasto": 2500,
+  "comidas": [
+   {
+    "id": "c1",
+    "n": "Desayuno",
+    "h": "8:00",
+    "kcal": 500
+   },
+   {
+    "id": "c2",
+    "n": "Comida",
+    "h": "14:00",
+    "hCorrer": "15:00",
+    "kcal": 900
+   },
+   {
+    "id": "c3",
+    "n": "Cena",
+    "h": "20:00",
+    "kcal": 600
+   }
+  ],
+  "suplementos": [
+   {
+    "id": "s-creatina",
+    "n": "Creatina, 5 g",
+    "nota": "A cualquier hora.",
+    "desde": "2027-01-14"
+   }
+  ]
+ },
+ "carreras": {
+  "2027-01-09": "20 min con pausas",
+  "2027-01-11": "20 min suaves"
+ },
+ "menu": {
+  "2027-01-07": [
+   {
+    "plato": "Avena",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Lentejas",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Tortilla",
+    "cant": [
+     "2 huevos"
+    ]
+   }
+  ],
+  "2027-01-08": [
+   {
+    "plato": "Avena",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Lentejas",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Tortilla",
+    "cant": [
+     "2 huevos"
+    ]
+   }
+  ],
+  "2027-01-09": [
+   {
+    "plato": "Avena",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Lentejas",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Tortilla",
+    "cant": [
+     "2 huevos"
+    ]
+   }
+  ],
+  "2027-01-10": [
+   {
+    "plato": "Avena",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Lentejas",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Tortilla",
+    "cant": [
+     "2 huevos"
+    ]
+   }
+  ],
+  "2027-01-11": [
+   {
+    "plato": "Avena",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Lentejas",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Tortilla",
+    "cant": [
+     "2 huevos"
+    ]
+   }
+  ],
+  "2027-01-12": [
+   {
+    "plato": "Avena",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Lentejas",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Tortilla",
+    "cant": [
+     "2 huevos"
+    ]
+   }
+  ],
+  "2027-01-13": [
+   {
+    "plato": "Avena",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Lentejas",
+    "cant": [
+     "80 g"
+    ]
+   },
+   {
+    "plato": "Tortilla",
+    "cant": [
+     "2 huevos"
+    ]
+   }
+  ]
+ },
+ "tecnica": {
+  "g-banca": {
+   "musculos": "Pecho",
+   "pasos": [
+    "Colócate.",
+    "Haz la repetición."
+   ],
+   "ojo": "Controla la bajada.",
+   "img": [
+    {
+     "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+     "txt": "Inicio"
+    }
+   ]
+  },
+  "g-triceps": {
+   "musculos": "Tríceps",
+   "pasos": [
+    "Colócate.",
+    "Haz la repetición."
+   ],
+   "ojo": "Controla la bajada."
+  },
+  "g-remo": {
+   "musculos": "Espalda",
+   "pasos": [
+    "Colócate.",
+    "Haz la repetición."
+   ],
+   "ojo": "Controla la bajada."
+  },
+  "g-curl": {
+   "musculos": "Bíceps",
+   "pasos": [
+    "Colócate.",
+    "Haz la repetición."
+   ],
+   "ojo": "Controla la bajada."
+  },
+  "g-sentadilla": {
+   "musculos": "Pierna",
+   "pasos": [
+    "Colócate.",
+    "Haz la repetición."
+   ],
+   "ojo": "Controla la bajada."
+  },
+  "g-gemelo": {
+   "musculos": "Gemelo",
+   "pasos": [
+    "Colócate.",
+    "Haz la repetición."
+   ],
+   "ojo": "Controla la bajada."
+  },
+  "h-flexion": {
+   "musculos": "Pecho",
+   "pasos": [
+    "Colócate.",
+    "Haz la repetición."
+   ],
+   "ojo": "Controla la bajada."
+  },
+  "calentamiento": {
+   "musculos": "Todo",
+   "pasos": [
+    "Colócate.",
+    "Haz la repetición."
+   ],
+   "ojo": "Controla la bajada."
+  },
+  "r": {
+   "musculos": "Cardio",
+   "pasos": [
+    "Colócate.",
+    "Haz la repetición."
+   ],
+   "ojo": "Controla la bajada."
+  }
+ }
+}
