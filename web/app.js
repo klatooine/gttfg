@@ -8,10 +8,10 @@ const fec=(f,o)=>L.de(f).toLocaleDateString('es-ES',o),larga=f=>fec(f,{weekday:'
 const hoyF=()=>L.iso(new Date());
 
 // --- Datos: todo vive en este dispositivo. Los días en localStorage, que guarda al momento; el plan, con sus dibujos, en IndexedDB.
-let dias=lee('dias',{}),cargados=[],hoy=hoyF(),ver=hoy,vista='comidas',rango=lee('rango','30'),abierta=null,recien='';
+let dias=lee('dias',{}),cargados=[],hoy=hoyF(),ver=hoy,vista='comidas',rango=lee('rango','30'),abierta=null,recien='',comprado=lee('compra',{}),cesta=null,ayuda=false;
 function cambia(f,parche){
   dias={...dias,[f]:L.mezcla(dias[f]||{},parche)};
-  estado(pon('dias',dias)?'':'No se ha podido guardar en el móvil. Libera espacio o guarda una copia en Plan.');
+  estado(pon('dias',dias)?'':FALLO);
 }
 const base=(modo,f)=>new Promise((si,no)=>{
   const a=indexedDB.open('gttfg',1);a.onupgradeneeded=()=>a.result.createObjectStore('cosas');a.onerror=()=>no(a.error);
@@ -88,7 +88,7 @@ function verEntreno(p,d,dis){
 }
 function verHoy(){
   const d=dias[ver]||{},p=L.dia(ver,d),h=d.hecho||{},dis=ver>hoy,com=vista==='comidas',tipoX=com?'comida':'ejercicio',x=L.extras(d).filter(e=>e.tipo===tipoX);
-  let o=cabecera(p);
+  let o=cabecera(p)+(com?filaCompra():'');
   if(p.antes)o+=`<p class="mb-4">El plan empieza el ${larga(L.inicio)}. Hasta entonces puedes mirarlo o apuntar lo que quieras.</p><button id="b-primero" class="btn-pri mb-6 w-full" data-ir="${L.inicio}">Ver el primer día</button>`;
   else if(p.vacio)o+='<p class="mb-1 font-cifra text-[28px] uppercase">Go To The Fucking Gym</p><p class="mb-4">Carga tu plan para ver qué toca entrenar y comer cada día.</p><button id="b-plan" class="btn-pri mb-6 w-full" data-v="plan">Ir a Plan</button>';
   else o+=(dis?`<p class="mb-4 ${NOTA}">Este día aún no ha llegado. Podrás marcarlo cuando toque.</p>`:'')+(com?verComidas(p,d,h,dis):verEntreno(p,d,dis));
@@ -98,6 +98,35 @@ function verHoy(){
   $('hoy').innerHTML=o;recien='';
 }
 const detalle=e=>e.tipo==='comida'?(e.kcal?`unas ${num(e.kcal)} kcal`:'sin calorías'):'ejercicio'+(e.min?`, ${num(e.min)} min`:'');
+
+// --- Compra
+const FALLO='No se ha podido guardar en el móvil. Libera espacio o guarda una copia en Plan.';
+const faltan=([id,l])=>l.grupos.flatMap(g=>g.cosas).filter(x=>!(comprado[id]||{})[x]);
+// Las que aún sirven, por fecha; a igual fecha, primero la que dura más.
+const cestas=()=>Object.entries(L.plan.compra||{}).filter(x=>x[1].hasta>=hoy).sort(([,a],[,b])=>a.desde.localeCompare(b.desde)||b.hasta.localeCompare(a.hasta)).slice(0,5);
+// Toca comprar la semana desde dos días antes o, si el plan no ha empezado, lo primero que haya.
+const tocan=()=>{const c=cestas(),t=[c.length&&c[0][1].desde,L.mas(hoy,2)].sort().at(-1);return c.filter(x=>x[1].desde<=t)};
+const CARRO='<svg viewBox="0 0 24 24" class="size-7 flex-none fill-none stroke-(--c) stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2 11h10.5l2-8H6.2M9 19.5h.01M16.5 19.5h.01"/></svg>';
+function filaCompra(){
+  const c=tocan(),n=c.reduce((t,x)=>t+faltan(x).length,0);if(!c.length)return'';
+  return`<button id="b-compra" data-v="compra" class="carta c-cian mb-5 flex min-h-14 w-full items-center gap-3 px-4 text-left">${CARRO}<b class="flex-1 font-semibold">Compra</b><span class="text-suave">${n?`${n===1?'falta':'faltan'} ${plural(n,'cosa','cosas')}`:'todo comprado'}</span><svg viewBox="0 0 24 24" class="size-5 flex-none fill-none stroke-(--c) stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
+}
+const ATAJO='Compra GTTFG',COLC=['c-cian','c-rosa','c-azul','c-violeta','c-naranja'];
+const cestaActual=()=>{const c=cestas(),t=tocan();return c.find(x=>x[0]===cesta)||t.find(x=>faltan(x).length)||t.at(-1)};
+function verCompra(){
+  const c=cestas(),x=cestaActual(),volver='<button id="b-volver" data-v="comidas" class="-ml-2 flex min-h-11 items-center gap-1 self-start pr-3 font-semibold"><svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Comidas</button>';
+  if(!x){$('compra').innerHTML=cielo(volver,'Compra')+'<p>No hay listas de la compra en el plan.</p>';return}
+  const[id,l]=x,q=faltan(x),tot=l.grupos.reduce((t,g)=>t+g.cosas.length,0),ya=comprado[id]||{},m=lee('mandada',{})[id];
+  $('compra').innerHTML=`${cielo(volver,'Compra')}${c.length>1?`<div class="mb-5">${seg('Lista','cesta',c.map(([k,v])=>[esc(k),esc(v.corto)]),esc(id))}</div>`:''}
+  <div class="mb-5"><p class="mb-2 flex items-baseline justify-between gap-3"><b class="font-cifra text-[28px] leading-none uppercase">${esc(l.n)}</b><span class="flex-none text-suave tabular-nums">${tot-q.length} de ${tot}</span></p>${barra(tot-q.length,tot)}</div>
+  ${q.length?`<div class="mb-4"><a id="b-atajo" href="${esc(`shortcuts://run-shortcut?name=${encodeURIComponent(ATAJO)}&input=text&text=${encodeURIComponent(q.join('\n'))}`)}" class="btn-pri grid place-items-center">Mandar a Recordatorios</a>
+  ${m?`<p class="mt-2 ${NOTA}">Ya tocaste el botón el ${corta(m)}. Si la lista llegó a Recordatorios, ahora saldrá dos veces.</p>`:''}
+  <details id="ayuda"${ayuda?' open':''}><summary class="min-h-11 cursor-pointer py-2.5 text-[15px] text-suave underline">Preparar el atajo o copiar la lista</summary><div class="carta p-4"><p class="font-semibold">Solo la primera vez</p><ol class="mt-2 grid list-decimal gap-2 pl-5 ${NOTA}"><li>Abre la app Atajos, toca + y llama al atajo <b class="text-tinta select-all">${ATAJO}</b>, tal cual.</li><li>Añade la acción Dividir texto. En el texto pon la variable Entrada del atajo y deja la separación por líneas nuevas.</li><li>Añade Repetir con cada. Coge sola el texto dividido.</li><li>Dentro de la repetición añade la acción que crea un recordatorio. En el texto pon Ítem de repetición y elige tu lista.</li></ol><p class="mt-4 ${NOTA}">Sin atajo: copia lo que falta y pégalo en un recordatorio nuevo. El iPhone suele separarlo por líneas.</p><button id="b-texto" class="btn mt-3 w-full" data-texto>Copiar la lista</button></div></details></div>`:redondo('Todo comprado','No falta nada de esta lista.')}
+  <div class="grid gap-4">${l.grupos.map((g,i)=>tarjeta(g.n,COLC[i%5],lista(g.cosas.map((t,j)=>{
+    const on=!!ya[t],k=t.lastIndexOf(', '),a=k<0?t:t.slice(0,k),b=k<0?'':t.slice(k+2);
+    return`<li><button id="k-${i}-${j}" data-k="${esc(t)}" role="checkbox" aria-checked="${on}" class="group flex min-h-13 w-full items-center gap-3 py-2 text-left"><span class="grid size-8 flex-none place-items-center rounded-full border-[2.5px] border-(--c) group-aria-checked:border-(--f) group-aria-checked:bg-(--f) ${recien===t&&on?'animate-pop':''}">${V}</span><span class="flex-1 group-aria-checked:text-suave group-aria-checked:line-through">${esc(a)}</span><span class="max-w-[45%] text-right text-suave">${esc(b)}</span></button></li>`}).join('')),'','px-4 py-1')).join('')}</div>`;
+  recien='';
+}
 
 // --- Progreso
 const tabla=(th,f)=>`<table class="mt-1 w-full tabular-nums"><tr>${th.map((t,i)=>`<th class="py-1.5 ${NOTA} font-normal ${i?'text-right':'text-left'}">${t}</th>`).join('')}</tr>${f.map(r=>`<tr class="border-t border-linea">${r.map((c,i)=>`<td class="py-2.5 ${i?'pl-2 text-right':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
@@ -146,8 +175,8 @@ function verDatos(){
 // --- Plan
 const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
 function verPlan(){
-  const P=L.plan,ult=Object.keys(P.menu).sort().at(-1),car=Object.keys(P.carreras).sort().at(-1),e=P.entrenos.findLast(x=>x.desde<=(hoy>L.inicio?hoy:L.inicio));
-  $('plan').innerHTML=`${cielo('','Plan')}<div class="grid gap-4">${tarjeta('Lo que tienes','c-rosa',`${lista([['Entreno',e?`desde el ${corta(e.desde)}`:'sin cargar'],['Carreras',car?`hasta el ${corta(car)}`:'sin cargar'],['Menú',ult?`hasta el ${corta(ult)}`:'sin cargar']].map(([a,b])=>`<li class="flex justify-between py-3 first:pt-0"><b class="font-semibold">${a}</b><span class="text-suave">${b}</span></li>`).join(''))}
+  const P=L.plan,ult=Object.keys(P.menu).sort().at(-1),car=Object.keys(P.carreras).sort().at(-1),com=Object.values(P.compra||{}).map(x=>x.hasta).sort().at(-1),e=P.entrenos.findLast(x=>x.desde<=(hoy>L.inicio?hoy:L.inicio));
+  $('plan').innerHTML=`${cielo('','Plan')}<div class="grid gap-4">${tarjeta('Lo que tienes','c-rosa',`${lista([['Entreno',e?`desde el ${corta(e.desde)}`:'sin cargar'],['Carreras',car?`hasta el ${corta(car)}`:'sin cargar'],['Menú',ult?`hasta el ${corta(ult)}`:'sin cargar'],['Compra',com?`hasta el ${corta(com)}`:'sin cargar']].map(([a,b])=>`<li class="flex justify-between py-3 first:pt-0"><b class="font-semibold">${a}</b><span class="text-suave">${b}</span></li>`).join(''))}
   ${enSafari()?`<p class="mt-4 rounded-xl bg-sup p-3.5">Antes de cargar nada, toca Compartir y Añadir a pantalla de inicio, y sigue desde el icono. Safari y el icono guardan los datos por separado.</p>`:''}
   <label class="btn-pri mt-4 grid cursor-pointer place-items-center focus-within:outline-2"><span>Cargar un fichero</span><input id="fichero" type="file" accept=".json,application/json" class="sr-only"></label>
   <p class="mt-3 ${NOTA}">Elige un plan nuevo o una copia guardada. Verás qué cambia antes de aceptarlo. Un plan nuevo no toca los días pasados ni lo que ya has marcado.</p>`)}
@@ -163,7 +192,7 @@ const conDatos=()=>Object.keys(dias).length;
 const tocaCopia=()=>{const u=lee('copia',null)||Object.keys(dias).sort()[0];return conDatos()>=7&&L.entre(u,hoy)>=30};
 const ultima=()=>{const u=lee('copia',null),n=u&&L.entre(u,hoy);return!u?'Aún no has guardado ninguna copia.':n<=0?'Última copia: hoy.':`Última copia: hace ${plural(n,'día','días')}.`};
 async function guardaCopia(){
-  const nombre=`gttfg-copia-${hoy}.json`,f=new File([Plan.copia(hoy,dias,cargados.length?L.plan:null,cargados)],nombre,{type:'application/json'});
+  const nombre=`gttfg-copia-${hoy}.json`,f=new File([Plan.copia(hoy,dias,cargados.length?L.plan:null,cargados,comprado)],nombre,{type:'application/json'});
   try{
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
@@ -177,7 +206,7 @@ async function prueba(f){
     const x=Plan.abre(await f.text());
     if(x.copia){
       const c=x.copia,n=Object.keys(c.dias).length,a=conDatos();
-      acepta=async()=>{await guardaPlan(c.plan||Plan.vacio(),c.cargados);if(!pon('dias',c.dias))throw 0;dias=c.dias;pon('copia',c.fecha);usaPlan(c);avisa('Copia restaurada')};
+      acepta=async()=>{await guardaPlan(c.plan||Plan.vacio(),c.cargados);if(!pon('dias',c.dias))throw 0;dias=c.dias;comprado=c.compra||{};pon('compra',comprado);pon('copia',c.fecha);usaPlan(c);avisa('Copia restaurada')};
       return dialogo(`Copia del ${corta(c.fecha)}`,`<p>Trae ${plural(n,'día apuntado','días apuntados')}${c.plan?' y el plan':''}.</p>${a||cargados.length?`<p class="mt-2">Sustituye todo lo que hay ahora en el móvil${a?`: ${plural(a,'día apuntado','días apuntados')} y el plan`:''}.</p>`:''}`,'Restaurar');
     }
     const r=Plan.aplica(L.plan,x.plan,hoy),lis=[{nombre:r.nombre,cuando:hoy},...cargados].slice(0,12);
@@ -207,9 +236,9 @@ function pinta(){
   const a=document.activeElement;
   if(a&&a.matches('main input')){a.addEventListener('blur',()=>setTimeout(pinta,350),{once:true});return}
   const id=a&&a.id;
-  const dia=vista==='comidas'||vista==='entreno';$('hoy').hidden=!dia;$('datos').hidden=vista!=='datos';$('plan').hidden=vista!=='plan';
-  for(const v of['comidas','entreno','datos','plan']){vista===v?$('n-'+v).setAttribute('aria-current','page'):$('n-'+v).removeAttribute('aria-current')}
-  (dia?verHoy:vista==='datos'?verDatos:verPlan)();
+  const dia=vista==='comidas'||vista==='entreno';$('hoy').hidden=!dia;$('compra').hidden=vista!=='compra';$('datos').hidden=vista!=='datos';$('plan').hidden=vista!=='plan';
+  for(const v of['comidas','entreno','datos','plan']){vista===v||v==='comidas'&&vista==='compra'?$('n-'+v).setAttribute('aria-current','page'):$('n-'+v).removeAttribute('aria-current')}
+  (dia?verHoy:vista==='compra'?verCompra:vista==='datos'?verDatos:verPlan)();
   if(id&&$(id)&&document.activeElement!==$(id))$(id).focus({preventScroll:true});
 }
 const ir=f=>{ver=f;abierta=null;if(vista==='datos'||vista==='plan')vista='comidas';pinta()};
@@ -243,13 +272,20 @@ $('xf').addEventListener('submit',e=>{
 });
 
 document.addEventListener('click',e=>{
+  if(e.target.closest('#b-atajo')){pon('mandada',{...lee('mandada',{}),[cestaActual()[0]]:hoy});setTimeout(pinta,500);return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.t){const h=(dias[ver]||{}).hecho||{};cambia(ver,{hecho:{[d.t]:h[d.t]?null:true}});recien=d.t;abierta=null;pinta()}
   else if(d.abre){const t=b.getAttribute('aria-expanded')==='true';abierta=t?'':d.abre;pinta()}
   else if(d.paso){cambia(ver,{kg:{[d.paso]:+d.kg}});pinta()}
   else if(d.m){cambia(ver,{modo:d.m==='gym'?null:d.m});pinta()}
   else if(d.ir)ir(d.ir),d.ir&&b.closest('#datos')&&scrollTo(0,0);
-  else if(d.v){const D=['comidas','entreno'];if(d.v===vista||!D.includes(vista))ver=hoy;vista=d.v;abierta=null;pinta();scrollTo(0,0)}
+  else if(d.v){const D=['comidas','entreno'];if(d.v===vista||!D.includes(vista))ver=hoy;vista=d.v;abierta=null;cesta=null;pinta();scrollTo(0,0)}
+  else if(d.k){
+    const[id]=cestaActual(),n={...comprado[id]};if(n[d.k])delete n[d.k];else n[d.k]=true;
+    cesta=id;comprado={...comprado,[id]:n};recien=d.k;estado(pon('compra',comprado)?'':FALLO);pinta();
+  }
+  else if(d.cesta){cesta=d.cesta;pinta()}
+  else if('texto'in d)navigator.clipboard.writeText(faltan(cestaActual()).join('\n')).then(()=>avisa('Lista copiada'),()=>avisa('No se ha podido copiar'));
   else if(d.r){rango=d.r;pon('rango',rango);pinta()}
   else if('extra'in d)abreExtra(d.extra||(vista==='entreno'?'ejercicio':'comida'));
   else if(d.kcal){$('x-kcal').value=d.kcal;borr()}
@@ -279,9 +315,10 @@ document.addEventListener('change',e=>{
 });
 // Al volver a la app puede ser otro día.
 const vuelve=()=>{const n=hoyF();if(document.hidden||n===hoy)return;if(ver===hoy)ver=n;hoy=n;abierta=null;pinta()};
+document.addEventListener('toggle',e=>{if(e.target.id==='ayuda')ayuda=e.target.open},true);
 document.addEventListener('visibilitychange',vuelve);setInterval(vuelve,30000);
 // Dos ventanas abiertas a la vez comparten lo guardado.
-addEventListener('storage',e=>{if(e.key==='gttfg-dias'){dias=lee('dias',{});pinta()}});
+addEventListener('storage',e=>{if(e.key==='gttfg-dias'){dias=lee('dias',{});pinta()}else if(e.key==='gttfg-compra'){comprado=lee('compra',{});pinta()}});
 let anchoG=innerWidth;addEventListener('resize',()=>{if(vista==='datos'&&innerWidth!==anchoG){anchoG=innerWidth;pinta()}});
 leePlan().then(usaPlan,()=>estado('No se ha podido leer el plan guardado. Cierra la app y vuelve a abrirla.')).then(pinta);
 if('serviceWorker'in navigator){

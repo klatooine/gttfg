@@ -348,5 +348,43 @@
    ],
    "ojo": "Controla la bajada."
   }
+ },
+ "compra": {
+  "2027-01-mes": {
+   "n": "Todo enero",
+   "corto": "Enero",
+   "desde": "2027-01-07",
+   "hasta": "2027-01-31",
+   "grupos": [
+    {
+     "n": "Despensa",
+     "cosas": [
+      "Arroz, 1 kg",
+      "Avena, 1 kg"
+     ]
+    }
+   ]
+  },
+  "2027-01-07": {
+   "n": "Semana del 7–13",
+   "corto": "7–13",
+   "desde": "2027-01-07",
+   "hasta": "2027-01-13",
+   "grupos": [
+    {
+     "n": "Fruta y verdura",
+     "cosas": [
+      "Plátanos, 6",
+      "Patatas, 1,5 kg"
+     ]
+    },
+    {
+     "n": "Pescado",
+     "cosas": [
+      "Merluza, 450 g"
+     ]
+    }
+   ]
+  }
  }
 }

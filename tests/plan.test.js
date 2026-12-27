@@ -30,3 +30,15 @@ test('la copia va y vuelve entera, y se comprueba',()=>{
   mal(c=>c.dias['2027-01-07'].peso='80',/número/);mal(c=>c.dias.ayer={},/fecha/);mal(c=>c.copia=2,/versión 2/);
   a.ok(Plan.abre(TXT).plan);
 });
+test('las listas de la compra se añaden, se cambian y se quitan por id',()=>{
+  const p=carga(null,()=>{},'2027-01-01').plan;a.equal(Object.keys(p.compra).length,2);
+  const r=Plan.aplica(p,Plan.lee({formato:1,nombre:'Compra',compra:{'2027-01-07':null,'2027-02-mes':{n:'Febrero',corto:'Feb',desde:'2027-02-01',hasta:'2027-02-28',grupos:[{n:'Despensa',cosas:['Arroz, 1 kg']}]}}}),'2027-01-20');
+  a.deepEqual(Object.keys(r.plan.compra),['2027-01-mes','2027-02-mes']);a.deepEqual(r.cambios,['2 listas de la compra']);
+  a.throws(()=>carga(null,f=>f.compra['2027-01-mes'].grupos[0].cosas.push('Arroz, 1 kg'),'2027-01-01'),/repetido/);
+});
+test('valen los planes y las copias de antes de la compra',()=>{
+  const p=carga(null,()=>{},'2027-01-01').plan;delete p.compra;
+  const v={copia:1,fecha:'2027-01-08',dias:{},plan:p,cargados:[]};a.deepEqual(Plan.abre(JSON.stringify(v)).copia,v);
+  a.deepEqual(Plan.aplica(p,Plan.lee({formato:1,nombre:'x',carreras:{'2027-02-02':'30 min'}}),'2027-01-08').plan.compra,{});
+  const c={'2027-01-mes':{'Arroz, 1 kg':true}};a.deepEqual(Plan.abre(Plan.copia('2027-01-08',{},p,[],c)).copia.compra,c);
+});

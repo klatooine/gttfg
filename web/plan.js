@@ -31,8 +31,10 @@ const ENTRENO=obj({desde:fecha,dias:mapa(obj({n:txt,'tag?':txt,ej}),semana),'cas
   'ajustes?':lista(obj({desde:fecha,hasta:fecha,'series?':series,'texto?':txt,'casa?':txt,'soloCorrer?':txt}))});
 const DIETA=obj({desde:fecha,'gasto?':ent,comidas:lista(obj({id:txt,n:txt,h:txt,'hCorrer?':txt,'kcal?':ent})),'suplementos?':lista(obj({id:txt,n:txt,'nota?':txt,desde:fecha}))});
 const MENU=lista(obj({plato:txt,'cant?':lista(txt)})),TECNICA=mapa(obj({musculos:txt,pasos:lista(txt),'ojo?':txt,'img?':lista(obj({src:imagen,'txt?':txt})),'nota?':txt}));
-const FICHERO=obj({formato:ent,nombre:txt,'entreno?':ENTRENO,'dieta?':DIETA,'carreras?':mapa(nulo(txt),fecha),'menu?':mapa(nulo(MENU),fecha),'tecnica?':TECNICA,'creditos?':txt});
-const GUARDADO=obj({entrenos:lista(ENTRENO),dietas:lista(DIETA),carreras:mapa(txt,fecha),menu:mapa(MENU,fecha),tecnica:TECNICA,creditos:lista(txt)});
+// Listas de la compra por id. Lo comprado se guarda aparte, por id de lista y texto de la línea.
+const COMPRA=obj({n:txt,corto:txt,desde:fecha,hasta:fecha,grupos:lista(obj({n:txt,cosas:lista(txt)}))});
+const FICHERO=obj({formato:ent,nombre:txt,'entreno?':ENTRENO,'dieta?':DIETA,'carreras?':mapa(nulo(txt),fecha),'menu?':mapa(nulo(MENU),fecha),'tecnica?':TECNICA,'compra?':mapa(nulo(COMPRA)),'creditos?':txt});
+const GUARDADO=obj({entrenos:lista(ENTRENO),dietas:lista(DIETA),carreras:mapa(txt,fecha),menu:mapa(MENU,fecha),tecnica:TECNICA,'compra?':mapa(COMPRA),creditos:lista(txt)});
 
 const sinRepetir=(s,ids)=>{const v=new Set();for(const i of ids){if(!i||i==='r'||v.has(i))falla(`${s}: id vacío, reservado o repetido, «${i}»`);v.add(i)}};
 const json=t=>{try{return JSON.parse(t)}catch{falla('El fichero no es un JSON válido. Puede que se haya cortado al descargarlo.')}};
@@ -49,11 +51,12 @@ function lee(texto){
   }
   if(d){d.suplementos??=[];sinRepetir('dieta',[...d.comidas,...d.suplementos].map(x=>x.id))}
   for(const k in f.menu||{})for(const p of f.menu[k]||[])p.cant??=[];
+  for(const k in f.compra||{})if(f.compra[k])sinRepetir(`compra ${k}`,f.compra[k].grupos.flatMap(g=>g.cosas));
   for(const k in f.tecnica||{})f.tecnica[k].ojo??='';
   return f;
 }
 
-const vacio=()=>({entrenos:[],dietas:[],carreras:{},menu:{},tecnica:{},creditos:[]});
+const vacio=()=>({entrenos:[],dietas:[],carreras:{},menu:{},tecnica:{},compra:{},creditos:[]});
 const es=f=>f.split('-').reverse().map(Number).join('/');
 const dias=(n,de)=>`${n} ${n===1?'día':'días'} ${de}`;
 // Coloca una versión con fecha de inicio. Si empezaba antes de hoy, empieza hoy.
@@ -76,6 +79,7 @@ function aplica(antes,f,hoy){
     if(p.menu[k].length!==c)falla(`El menú del ${es(k)} tiene ${p.menu[k].length} platos y la dieta de ese día ${c} comidas`);
   }
   n=Object.keys(f.tecnica||{}).length;if(n){p.tecnica={...p.tecnica,...f.tecnica};cambios.push(`Explicación de ${n} ${n===1?'ejercicio':'ejercicios'}`)}
+  n=Object.keys(f.compra||{}).length;if(n){p.compra={...p.compra,...f.compra};for(const k in p.compra)if(!p.compra[k])delete p.compra[k];cambios.push(`${n} ${n===1?'lista':'listas'} de la compra`)}
   if(f.creditos&&!p.creditos.includes(f.creditos))p.creditos=[...p.creditos,f.creditos];
   return{plan:p,nombre:f.nombre,cambios,pasados:p1+p2};
 }
@@ -84,8 +88,8 @@ function aplica(antes,f,hoy){
 const num=(v,s)=>typeof v==='number'&&Number.isFinite(v)||falla(`${s}: se esperaba un número`);
 const DIA=obj({'hecho?':mapa(bool),'kg?':mapa(num),'peso?':num,'modo?':txt,'run?':obj({'km?':num,'min?':num}),
   'extras?':mapa(obj({tipo:(v,s)=>v==='comida'||v==='ejercicio'||falla(`${s}: tipo desconocido`),txt,'kcal?':num,'min?':num,'ts?':num}))});
-const COPIA=obj({copia:ent,fecha,dias:mapa(DIA,fecha),plan:nulo(GUARDADO),cargados:lista(obj({nombre:txt,cuando:fecha}))});
-const copia=(fecha,dias,plan,cargados)=>JSON.stringify({copia:1,fecha,dias,plan,cargados});
+const COPIA=obj({copia:ent,fecha,dias:mapa(DIA,fecha),plan:nulo(GUARDADO),cargados:lista(obj({nombre:txt,cuando:fecha})),'compra?':mapa(mapa(bool))});
+const copia=(fecha,dias,plan,cargados,compra={})=>JSON.stringify({copia:1,fecha,dias,plan,cargados,compra});
 /** Lee cualquiera de los dos ficheros: {copia} o {plan}. */
 function abre(texto){
   const f=json(texto);

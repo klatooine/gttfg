@@ -10,6 +10,7 @@ Los campos desconocidos se rechazan, y la app dice en qué sitio está el fallo.
 | `carreras` | `"2027-02-01": "8 × 1 min fuerte / 90 s suave"`. `null` quita la carrera de ese día. |
 | `menu` | `"2027-02-01": [{"plato": "...", "cant": ["..."]}, ...]`, un plato por comida de la dieta y en su orden. `null` lo quita. |
 | `tecnica` | Texto de la i, por id: `{"musculos", "pasos": [], "ojo", "img", "nota"}`. Solo hace falta para ejercicios nuevos. |
+| `compra` | Listas de la compra por id: `"2027-02-semana1": {"n": "Semana del 1–7", "corto": "1–7", "desde", "hasta", "grupos": [{"n": "Carne", "cosas": ["Pollo, 800 g"]}]}`. `null` la quita. |
 | `creditos` | Autoría y licencia de las imágenes. Se ve en la pestaña Plan. |
 
 ## Entreno
@@ -28,4 +29,5 @@ Dibujos sobre fondo blanco, de unos 500 px. `nota` dice en qué se diferencia el
 
 - Un ejercicio que continúa mantiene su `id`: de él dependen la última carga y las estadísticas. `r` está reservado para correr.
 - Las comidas mantienen `c1` a `c5` mientras sean las mismas.
+- En `compra`, cada línea es `Producto, cantidad` y no se repite en la lista. Lo comprado se recuerda por id de lista y texto: si cambia la línea, vuelve a salir sin marcar. `corto` es el texto del botón, hasta 6 letras. La app enseña cinco listas como mucho.
 - Lo anterior a hoy nunca cambia. Un programa con `desde` pasado empieza hoy.

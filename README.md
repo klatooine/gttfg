@@ -17,6 +17,11 @@ Este repositorio puede ser público: no guardes en él planes ni copias reales. 
 2. Ábrela desde el icono con conexión y carga el plan en la pestaña Plan. Safari y el icono guardan los datos por separado.
 3. Cuando ponga "Lista para usar sin conexión", ya no necesita internet.
 
+## Lista de la compra en Recordatorios
+
+Una web no puede escribir en Recordatorios. El botón abre un atajo de la app Atajos, `Compra GTTFG`, con lo que falta por comprar, una cosa por línea.
+El atajo lo crea cada persona una vez: Dividir texto (Entrada del atajo, por líneas), Repetir con cada y, dentro, crear un recordatorio con el ítem de repetición.
+
 ## Desarrollo
 
     npm ci
